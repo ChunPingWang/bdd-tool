@@ -1,0 +1,95 @@
+# 生產環境配置
+spring:
+  # PostgreSQL 生產資料庫配置
+  datasource:
+    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:bddtool_prod}
+    username: ${DB_USERNAME:bddtool}
+    password: ${DB_PASSWORD}
+    driver-class-name: org.postgresql.Driver
+    hikari:
+      maximum-pool-size: 10
+      minimum-idle: 5
+      connection-timeout: 30000
+      idle-timeout: 600000
+      max-lifetime: 1800000
+      
+  # JPA 生產配置
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    show-sql: false
+    properties:
+      hibernate:
+        format_sql: false
+        use_sql_comments: false
+        jdbc:
+          batch_size: 20
+        order_inserts: true
+        order_updates: true
+        
+  # Flyway 生產配置
+  flyway:
+    enabled: true
+    baseline-on-migrate: false
+    validate-on-migrate: true
+    
+# Server 配置
+server:
+  port: ${SERVER_PORT:8080}
+  error:
+    include-stacktrace: never
+    include-exception: false
+    
+# Logging 配置（生產環境）
+logging:
+  level:
+    root: WARN
+    com.bddtool: INFO
+    org.springframework.web: WARN
+    org.hibernate: WARN
+  file:
+    name: logs/bdd-tool.log
+    max-size: 10MB
+    max-history: 30
+    
+# LLM 配置（生產環境 - 使用 ChatGPT）
+llm:
+  provider: openai
+  timeout: 60
+  retry-enabled: true
+  max-retries: 3
+  openai:
+    api-key: ${OPENAI_API_KEY}
+    model: ${OPENAI_MODEL:gpt-4-turbo}
+    temperature: ${OPENAI_TEMPERATURE:0.7}
+    max-tokens: ${OPENAI_MAX_TOKENS:2000}
+    base-url: ${OPENAI_BASE_URL:https://api.openai.com/v1}
+  mock:
+    enabled: false
+    
+# 應用程式配置
+app:
+  # 檔案儲存配置
+  file-storage:
+    base-path: ${STORAGE_PATH:/var/lib/bdd-tool/features}
+    
+  # 安全配置
+  security:
+    api-key-header: X-API-Key
+    rate-limit:
+      enabled: true
+      requests-per-minute: 60
+      
+# Actuator 配置
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+  endpoint:
+    health:
+      show-details: never
+  metrics:
+    export:
+      prometheus:
+        enabled: true

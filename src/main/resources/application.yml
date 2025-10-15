@@ -1,0 +1,106 @@
+# BDD Tool 主配置檔案
+spring:
+  application:
+    name: bdd-tool
+    
+  profiles:
+    active: dev
+    
+  # 資料庫配置（使用 profile 特定配置）
+  datasource:
+    driver-class-name: org.h2.Driver
+    
+  # JPA 配置
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    show-sql: false
+    properties:
+      hibernate:
+        format_sql: true
+        use_sql_comments: true
+        
+  # Flyway 資料庫遷移
+  flyway:
+    enabled: true
+    baseline-on-migrate: true
+    locations: classpath:db/migration
+    
+  # Jackson JSON 配置
+  jackson:
+    serialization:
+      write-dates-as-timestamps: false
+      indent-output: true
+    deserialization:
+      fail-on-unknown-properties: false
+    default-property-inclusion: non_null
+    
+# Server 配置
+server:
+  port: 8080
+  servlet:
+    context-path: /api
+  error:
+    include-message: always
+    include-binding-errors: always
+    include-stacktrace: on_param
+    include-exception: false
+    
+# Logging 配置
+logging:
+  level:
+    root: INFO
+    com.bddtool: DEBUG
+    org.springframework.web: INFO
+    org.hibernate: INFO
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss} - %msg%n"
+    file: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n"
+    
+# LLM 配置（預設值，實際值在 profile 中配置）
+llm:
+  provider: openai
+  timeout: 30
+  retry-enabled: true
+  max-retries: 3
+  openai:
+    api-key: ${OPENAI_API_KEY:}
+    model: gpt-4
+    temperature: 0.7
+    max-tokens: 2000
+    base-url: https://api.openai.com/v1
+  mock:
+    enabled: false
+    delay-ms: 1000
+    scenario-count: 3
+    
+# 應用程式特定配置
+app:
+  # 檔案儲存配置
+  file-storage:
+    base-path: ./features
+    create-directories: true
+    overwrite: true
+    encoding: UTF-8
+    line-ending: unix
+    
+  # 驗證配置
+  validation:
+    max-user-input-length: 10000
+    min-user-input-length: 10
+    
+  # API 配置
+  api:
+    version: v1
+    title: BDD Tool API
+    description: Gherkin 場景生成工具
+    
+# Actuator 配置（可選）
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+  endpoint:
+    health:
+      show-details: when-authorized

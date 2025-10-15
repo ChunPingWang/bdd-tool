@@ -1,0 +1,64 @@
+# 開發環境配置
+spring:
+  # H2 開發資料庫配置
+  datasource:
+    url: jdbc:h2:mem:bddtool_dev
+    username: sa
+    password: 
+    driver-class-name: org.h2.Driver
+    
+  h2:
+    console:
+      enabled: true
+      path: /h2-console
+      settings:
+        web-allow-others: false
+        
+  # JPA 開發配置
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+    show-sql: true
+    properties:
+      hibernate:
+        format_sql: true
+        use_sql_comments: true
+        
+  # Flyway 配置 - 開發環境禁用（因為使用 JPA ddl-auto）
+  flyway:
+    enabled: false
+        
+# Server 配置
+server:
+  port: 8080
+  error:
+    include-stacktrace: always
+    
+# Logging 配置（開發環境更詳細）
+logging:
+  level:
+    root: INFO
+    com.bddtool: DEBUG
+    org.springframework.web: DEBUG
+    org.hibernate.SQL: DEBUG
+    org.hibernate.type.descriptor.sql.BasicBinder: TRACE
+    
+# LLM 配置（開發環境 - 使用 Mock 模式）
+llm:
+  provider: mock
+  timeout: 60
+  mock:
+    enabled: true
+    delay-ms: 500
+    scenario-count: 5
+  openai:
+    api-key: ${OPENAI_API_KEY:}
+    model: gpt-4
+    temperature: 0.7
+    max-tokens: 2000
+    
+# 應用程式配置
+app:
+  # 檔案儲存配置
+  file-storage:
+    base-path: ./dev-features
